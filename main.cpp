@@ -1,93 +1,76 @@
 #include <iostream>
 #include <vector>
-
+#include <climits>
 
 using namespace std;
 
 struct triple {
-	int start, end, value;
+    int start, end, value;
 };
 
-
 void take_edges() {
-	int n;
-	int m;
-	cin >> n >> m;
+    int n, m;
+    if (!(cin >> n >> m)) return;
 
-	vector<triple> edge(m);
+    vector<triple> edge(m);
+    for (int i = 0; i < m; i++) {
+        cin >> edge[i].start >> edge[i].end >> edge[i].value;
+    }
 
-	for (int i = 0; i < m; i++) {
-		cin >> edge[i].start >> edge[i].end >> edge[i].value;
-	}
+    vector<long long> dist(n, LLONG_MAX);
+    vector<int> parent(n, -1);
+    dist[0] = 0;
 
-	int* dist = new int[n];
-	for (int i = 0; i < n; i++) {
-		dist[i] = INT_MAX;
-	}
-	dist[0] = 0;
+    for (int i = 1; i <= n - 1; i++) {
+        for (int j = 0; j < m; j++) {
+            if (dist[edge[j].start] != LLONG_MAX) {
+                if (dist[edge[j].start] + edge[j].value < dist[edge[j].end]) {
+                    dist[edge[j].end] = dist[edge[j].start] + edge[j].value;
+                    parent[edge[j].end] = edge[j].start;
+                }
+            }
+        }
+    }
 
-	int* parent = new int[n];
-	for (int i = 0; i < n; i++) parent[i] = -1;
-	// zeby zapamietywac sciezke 
+   
+    bool has_cycle = false;
+    for (int j = 0; j < m; j++) {
+        if (dist[edge[j].start] != LLONG_MAX &&
+            dist[edge[j].start] + edge[j].value < dist[edge[j].end]) {
+            has_cycle = true;
+            break;
+        }
+    }
 
-	for (int i = 1; i <= n - 1; i++) {
-		for (int j = 0; j < m; j++) {
-			int start = edge[j].start;
-			int end = edge[j].end;
-			int value = edge[j].value;
+    if (has_cycle) {
+        cout << "NC" << endl;
+        return;
+    }
 
+    if (dist[n - 1] == LLONG_MAX) {
+        cout << "I" << endl;
+        return;
+    }
 
-			if (dist[start] != INT_MAX) {
-				if (dist[start] + value < dist[end]) {
-					dist[end] = dist[start] + value;
-					parent[end] = start;
-					// uzupelniamy poprzednika  end 
-				}
-			}
-		}
-	}
+    cout << dist[n - 1] << endl;
 
-	if (dist[n - 1] == INT_MAX) {
-		cout << "I" << endl;
-		return;
-	}
+    vector<int> path;
+    for (int v = n - 1; v != -1; v = parent[v]) {
+        path.push_back(v);
+    }
 
-	for (int j = 0; j < m; j++) {
-		int start = edge[j].start;
-		int end = edge[j].end;
-		int value = edge[j].value;
-
-		if (dist[start] + value < dist[end]) {
-			cout << "NC" << endl;
-			return;
-		}
-	}
-
-	cout << dist[n - 1] << endl;
-	vector<int> path;
-	int i = n - 1;
-
-	while (i != -1) {
-		path.push_back(i);
-
-		//cout << i << ' ';
-		i = parent[i];
-	}
-
-	// this  is  reverse  order  we  have to swap
-
-	for (int i = (int)path.size() - 1; i >= 0; i--) {
-		cout << path[i] << ' ';
-	}
-	cout << endl;
-
+    for (int i = (int)path.size() - 1; i >= 0; i--) {
+        cout << path[i];
+        if (i > 0) cout << " "; 
+    }
+    cout << endl;
 }
 
-
 int main() {
-	int z;
-	cin >> z;
-	while (z--) {
-		take_edges();
-	}
+    int z;
+    if (!(cin >> z)) return 0;
+    while (z--) {
+        take_edges();
+    }
+    return 0;
 }
